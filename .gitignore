@@ -1,3 +1,4 @@
 backend/*.db
 backend/outbox.log
 __pycache__/
+backend/.env

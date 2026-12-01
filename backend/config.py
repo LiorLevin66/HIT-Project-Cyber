@@ -5,6 +5,24 @@ import os
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
+
+def load_env_file(path):
+    """Reads KEY=VALUE lines from the .env file into the environment.
+    Values that are already set in the environment are not overwritten."""
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+# Secret settings (mail password etc.) are kept in backend/.env, which is not uploaded to git
+load_env_file(os.path.join(BASE_DIR, ".env"))
+
 # ---------- Password policy ----------
 PASSWORD_MIN_LENGTH = 10            # 1. password length
 PASSWORD_REQUIRE_UPPER = True       # 2. complex password: uppercase letters
@@ -28,12 +46,13 @@ MYSQL = {
 }
 
 # ---------- Mail ----------
+# The values come from backend/.env (see .env.example).
 # Without SMTP_HOST the mail is written to outbox.log instead of being sent.
 SMTP_HOST = os.environ.get("SMTP_HOST", "")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "587"))
 SMTP_USER = os.environ.get("SMTP_USER", "")
-SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
-SMTP_SENDER = os.environ.get("SMTP_SENDER", "no-reply@comunication-ltd.com")
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "").replace(" ", "")  # Gmail shows App Passwords with spaces
+SMTP_SENDER = os.environ.get("SMTP_SENDER", "") or SMTP_USER
 OUTBOX_PATH = os.path.join(BASE_DIR, "outbox.log")
 
 # Key Flask uses to sign the session cookie

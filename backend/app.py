@@ -172,12 +172,14 @@ def forgot():
             error = "No account is associated with this email address."
         else:
             code = security.generate_reset_code()
-            db.save_reset_code(user["id"], code)
-            mailer.send_mail(email, "Comunication_LTD - Password reset code",
-                             f"Hello {user['username']},\n\nYour password reset code is: {code}\n\n"
-                             "If you did not request a password reset, please ignore this email.\n")
-            session["reset_user_id"] = user["id"]
-            return redirect(url_for("forgot_verify"))
+            sent = mailer.send_mail(user["email"], "Comunication_LTD - Password reset code",
+                                    f"Hello {user['username']},\n\nYour password reset code is: {code}\n\n"
+                                    "If you did not request a password reset, please ignore this email.\n")
+            if sent:
+                db.save_reset_code(user["id"], code)
+                session["reset_user_id"] = user["id"]
+                return redirect(url_for("forgot_verify"))
+            error = "We could not send the email right now. Please try again later."
     return render_template("forgot.html", error=error)
 
 

@@ -12,6 +12,7 @@ HIT-Project-Cyber/
 │   ├── security.py              HMAC + Salt, password policy check, SHA-1 reset code
 │   ├── db.py                    All the SQL queries (with parameters)
 │   ├── mailer.py                Sending the reset code by email
+│   ├── .env.example             Template for the mail settings (copy to .env)
 │   ├── forbidden_passwords.txt  Dictionary of forbidden passwords
 │   └── requirements.txt
 └── frontend/                    Client side
@@ -54,17 +55,17 @@ set MYSQL_PASSWORD=your_password
 python app.py
 ```
 
-## Sending the email
+## Sending the email (Forgot password)
 
-Without SMTP settings the reset code is written to `backend/outbox.log`.
-To really send it (for example with Gmail and an App Password):
+The reset code is sent by email through SMTP. The mail settings are read from the file `backend/.env`:
 
-```bash
-set SMTP_HOST=smtp.gmail.com
-set SMTP_USER=your_mail@gmail.com
-set SMTP_PASSWORD=your_app_password
-set SMTP_SENDER=your_mail@gmail.com
-```
+1. Copy `backend/.env.example` to `backend/.env`.
+2. With Gmail: turn on 2-Step Verification and create an App Password at https://myaccount.google.com/apppasswords.
+3. Put your Gmail address in `SMTP_USER` and the App Password in `SMTP_PASSWORD`.
+4. Restart the server (`python app.py`).
+
+`backend/.env` is in `.gitignore`, so the password is never uploaded to GitHub.
+Without `backend/.env` the reset code is written to `backend/outbox.log` instead of being sent.
 
 ## Configuration file (backend/config.py)
 
