@@ -108,7 +108,7 @@ def login():
             else:
                 db.update_login_attempts(user["id"], attempts, 0)
                 left = config.MAX_LOGIN_ATTEMPTS - attempts
-                error = f"Incorrect password. You have {left} attempt{'s' if left != 1 else ''} remaining."
+                error = f"User or Password are incorrect. You have {left} attempt{'s' if left != 1 else ''} remaining."
     return render_template("login.html", error=error)
 
 
